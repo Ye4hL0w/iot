@@ -1,0 +1,383 @@
+[
+    {
+        "id": "f1",
+        "type": "tab",
+        "label": "ESP32",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "n-http-in",
+        "type": "http in",
+        "z": "f1",
+        "name": "POST /esp",
+        "url": "/esp",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 110,
+        "y": 200,
+        "wires": [
+            [
+                "n-parse"
+            ]
+        ]
+    },
+    {
+        "id": "n-http-res",
+        "type": "http response",
+        "z": "f1",
+        "name": "200 OK",
+        "statusCode": "200",
+        "headers": {},
+        "x": 550,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "n-parse",
+        "type": "function",
+        "z": "f1",
+        "name": "Parse ESP",
+        "func": "var d;\nif (typeof msg.payload === 'string') {\n  try { d = JSON.parse(msg.payload); } catch(e) { return null; }\n} else {\n  d = msg.payload;\n}\n\nvar s   = d.status   || {};\nvar loc = d.location || {};\nvar net = d.net      || {};\nvar inf = d.info     || {};\nvar reg = d.regul    || {};\nvar gps = loc.gps    || {};\n\nvar mRes   = { payload: '', req: msg.req, res: msg.res };\nvar mTemp  = { payload: parseFloat((s.temperature || 0).toFixed(2)) };\nvar mLight = { payload: s.light || 0 };\nvar mState = { payload: {\n  regul:    s.regul    || 'HALT',\n  fire:     s.fire     || false,\n  heat:     s.heat     || 'OFF',\n  cold:     s.cold     || 'OFF',\n  fanspeed: s.fanspeed || 0\n}};\nvar mInfo  = { payload: {\n  room:    loc.room    || '-',\n  address: loc.address || '-',\n  lat:     gps.lat     || 0,\n  lon:     gps.lon     || 0,\n  ident:   inf.ident   || '-',\n  user:    inf.user    || '-',\n  lt:      reg.lt      || 0,\n  ht:      reg.ht      || 0,\n  fire:    s.fire      || false\n}};\nvar mNet   = { payload: {\n  ip:     net.ip     || '-',\n  mac:    net.mac    || '-',\n  ssid:   net.ssid   || '-',\n  uptime: net.uptime || '0s'\n}};\n\nreturn [mRes, mTemp, mLight, mState, mInfo, mNet];",
+        "outputs": 6,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "x": 300,
+        "y": 200,
+        "wires": [
+            [
+                "n-http-res"
+            ],
+            [
+                "n-temp-card",
+                "n-temp-gauge",
+                "n-temp-chart"
+            ],
+            [
+                "n-light-card"
+            ],
+            [
+                "n-fan-card",
+                "n-state-card"
+            ],
+            [
+                "n-loc-card",
+                "n-dev-card"
+            ],
+            [
+                "n-net-card"
+            ]
+        ]
+    },
+    {
+        "id": "n-temp-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-temp",
+        "name": "Temp Card",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "format": "<div style=\"display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:16px\">\n  <div style=\"font-size:0.8em;letter-spacing:2px;color:#78909c;text-transform:uppercase\">Température</div>\n  <div style=\"font-size:3.8em;font-weight:700;color:#ef5350;line-height:1.1;margin-top:8px\">{{msg.payload}}</div>\n  <div style=\"font-size:1.3em;color:#78909c;margin-top:4px\">°C</div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-temp-gauge",
+        "type": "ui_gauge",
+        "z": "f1",
+        "name": "Jauge Temp",
+        "group": "g-gauge",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "gtype": "gage",
+        "title": "Température",
+        "label": "°C",
+        "format": "{{value}} °C",
+        "min": "0",
+        "max": "50",
+        "colors": [
+            "#2196F3",
+            "#4CAF50",
+            "#F44336"
+        ],
+        "seg1": "20",
+        "seg2": "35",
+        "x": 560,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "n-temp-chart",
+        "type": "ui_chart",
+        "z": "f1",
+        "name": "Historique",
+        "group": "g-hist",
+        "order": 1,
+        "width": "9",
+        "height": "5",
+        "label": "Historique Température",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente...",
+        "dot": false,
+        "ymin": "15",
+        "ymax": "45",
+        "removeOlder": "1",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "colors": [
+            "#ef5350",
+            "#2196F3",
+            "#4CAF50",
+            "#FF9800",
+            "#9C27B0",
+            "#009688"
+        ],
+        "outputs": 1,
+        "x": 560,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-light-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-light",
+        "name": "Light Card",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "format": "<div style=\"display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:16px\">\n  <div style=\"font-size:0.8em;letter-spacing:2px;color:#78909c;text-transform:uppercase\">Lumière</div>\n  <div style=\"font-size:3.8em;font-weight:700;color:#FFA726;line-height:1.1;margin-top:8px\">{{msg.payload}}</div>\n  <div style=\"font-size:1.1em;color:#78909c;margin-top:4px\">lux</div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-fan-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-fan",
+        "name": "FAN PWM",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "format": "<div style=\"display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:16px\">\n  <div style=\"font-size:0.8em;letter-spacing:2px;color:#78909c;text-transform:uppercase\">FAN PWM</div>\n  <div style=\"font-size:3.8em;font-weight:700;color:#26C6DA;line-height:1.1;margin-top:8px\">{{msg.payload.fanspeed}}</div>\n  <div style=\"font-size:1em;color:#78909c;margin-top:4px\">/255</div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-state-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-state",
+        "name": "STATE",
+        "order": 1,
+        "width": "3",
+        "height": "3",
+        "format": "<style>.sc-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.9em}.sc-row:last-child{border:none}.sc-dot{width:9px;height:9px;border-radius:50%;margin-right:10px;flex-shrink:0}.sc-lbl{color:#78909c;min-width:44px}.sc-val{font-weight:600;margin-left:auto}</style>\n<div style=\"padding:10px 14px\">\n  <div class=\"sc-row\">\n    <span class=\"sc-dot\" style=\"background:#4CAF50;box-shadow:0 0 6px #4CAF50\"></span>\n    <span style=\"font-weight:700;color:#4CAF50\">{{msg.payload.regul}}</span>\n  </div>\n  <div class=\"sc-row\">\n    <span class=\"sc-dot\" ng-style=\"{background: msg.payload.fire ? '#F44336' : '#455A64'}\"></span>\n    <span class=\"sc-lbl\">fire</span>\n    <span class=\"sc-val\" ng-style=\"{color: msg.payload.fire ? '#F44336' : '#607D8B'}\">{{msg.payload.fire ? 'YES' : 'no'}}</span>\n  </div>\n  <div class=\"sc-row\">\n    <span class=\"sc-dot\" ng-style=\"{background: msg.payload.heat === 'ON' ? '#FF9800' : '#455A64'}\"></span>\n    <span class=\"sc-lbl\">heat</span>\n    <span class=\"sc-val\" ng-style=\"{color: msg.payload.heat === 'ON' ? '#FF9800' : '#607D8B'}\">{{msg.payload.heat}}</span>\n  </div>\n  <div class=\"sc-row\">\n    <span class=\"sc-dot\" ng-style=\"{background: msg.payload.cold === 'ON' ? '#26C6DA' : '#455A64'}\"></span>\n    <span class=\"sc-lbl\">cold</span>\n    <span class=\"sc-val\" ng-style=\"{color: msg.payload.cold === 'ON' ? '#26C6DA' : '#607D8B'}\">{{msg.payload.cold}}</span>\n  </div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-loc-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-loc",
+        "name": "LOCATION",
+        "order": 1,
+        "width": "4",
+        "height": "4",
+        "format": "<style>.ic-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.88em}.ic-row:last-child{border:none}.ic-k{color:#78909c}.ic-v{color:#eceff1;font-weight:500;font-family:monospace;font-size:0.95em}</style>\n<div style=\"padding:10px 14px\">\n  <div class=\"ic-row\"><span class=\"ic-k\">room</span><span class=\"ic-v\">{{msg.payload.room}}</span></div>\n  <div class=\"ic-row\"><span class=\"ic-k\">address</span><span class=\"ic-v\">{{msg.payload.address}}</span></div>\n  <div class=\"ic-row\"><span class=\"ic-k\">lat</span><span class=\"ic-v\">{{msg.payload.lat}}</span></div>\n  <div class=\"ic-row\"><span class=\"ic-k\">lon</span><span class=\"ic-v\">{{msg.payload.lon}}</span></div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-net-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-net",
+        "name": "NETWORK",
+        "order": 1,
+        "width": "4",
+        "height": "4",
+        "format": "<style>.in-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.88em}.in-row:last-child{border:none}.in-k{color:#78909c}.in-v{color:#eceff1;font-weight:500;font-family:monospace;font-size:0.95em}</style>\n<div style=\"padding:10px 14px\">\n  <div class=\"in-row\"><span class=\"in-k\">IP</span><span class=\"in-v\">{{msg.payload.ip}}</span></div>\n  <div class=\"in-row\"><span class=\"in-k\">MAC</span><span class=\"in-v\">{{msg.payload.mac}}</span></div>\n  <div class=\"in-row\"><span class=\"in-k\">SSID</span><span class=\"in-v\">{{msg.payload.ssid}}</span></div>\n  <div class=\"in-row\"><span class=\"in-k\">uptime</span><span class=\"in-v\">{{msg.payload.uptime}}</span></div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "n-dev-card",
+        "type": "ui_template",
+        "z": "f1",
+        "group": "g-dev",
+        "name": "DEVICE",
+        "order": 1,
+        "width": "4",
+        "height": "4",
+        "format": "<style>.dv-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.88em}.dv-row:last-child{border:none}.dv-k{color:#78909c}.dv-v{color:#eceff1;font-weight:500}.fire-on{color:#F44336;font-weight:700}.fire-off{color:#607D8B}</style>\n<div style=\"padding:10px 14px\">\n  <div class=\"dv-row\"><span class=\"dv-k\">ident</span><span class=\"dv-v\">{{msg.payload.ident}}</span></div>\n  <div class=\"dv-row\"><span class=\"dv-k\">user</span><span class=\"dv-v\">{{msg.payload.user}}</span></div>\n  <div class=\"dv-row\"><span class=\"dv-k\">fire</span><span ng-class=\"msg.payload.fire ? 'fire-on' : 'fire-off'\">{{msg.payload.fire ? 'OUI' : 'non'}}</span></div>\n  <div class=\"dv-row\"><span class=\"dv-k\">regul lt</span><span class=\"dv-v\">{{msg.payload.lt}} °C</span></div>\n  <div class=\"dv-row\"><span class=\"dv-k\">regul ht</span><span class=\"dv-v\">{{msg.payload.ht}} °C</span></div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "x": 560,
+        "y": 660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "g-temp",
+        "type": "ui_group",
+        "name": "Température",
+        "tab": "ui-tab",
+        "order": 1,
+        "disp": true,
+        "width": 3,
+        "collapse": false
+    },
+    {
+        "id": "g-gauge",
+        "type": "ui_group",
+        "name": "Jauge",
+        "tab": "ui-tab",
+        "order": 6,
+        "disp": true,
+        "width": 3,
+        "collapse": false
+    },
+    {
+        "id": "g-hist",
+        "type": "ui_group",
+        "name": "Historique Température",
+        "tab": "ui-tab",
+        "order": 5,
+        "disp": true,
+        "width": 9,
+        "collapse": false
+    },
+    {
+        "id": "g-light",
+        "type": "ui_group",
+        "name": "Lumière",
+        "tab": "ui-tab",
+        "order": 2,
+        "disp": true,
+        "width": 3,
+        "collapse": false
+    },
+    {
+        "id": "g-fan",
+        "type": "ui_group",
+        "name": "FAN PWM",
+        "tab": "ui-tab",
+        "order": 3,
+        "disp": true,
+        "width": 3,
+        "collapse": false
+    },
+    {
+        "id": "g-state",
+        "type": "ui_group",
+        "name": "STATE",
+        "tab": "ui-tab",
+        "order": 4,
+        "disp": true,
+        "width": 3,
+        "collapse": false
+    },
+    {
+        "id": "g-loc",
+        "type": "ui_group",
+        "name": "LOCATION",
+        "tab": "ui-tab",
+        "order": 7,
+        "disp": true,
+        "width": 4,
+        "collapse": false
+    },
+    {
+        "id": "g-net",
+        "type": "ui_group",
+        "name": "NETWORK",
+        "tab": "ui-tab",
+        "order": 8,
+        "disp": true,
+        "width": 4,
+        "collapse": false
+    },
+    {
+        "id": "g-dev",
+        "type": "ui_group",
+        "name": "DEVICE",
+        "tab": "ui-tab",
+        "order": 9,
+        "disp": true,
+        "width": 4,
+        "collapse": false
+    },
+    {
+        "id": "ui-tab",
+        "type": "ui_tab",
+        "name": "ESP32 Dashboard - Akira & Jeremy",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "caaa49da80ca1770",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

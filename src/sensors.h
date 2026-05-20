@@ -10,3 +10,6 @@ void  heartbeatSystemLED();
 void  tickHeartbeat();
 void  setupFan();
 void  setFanSpeed(int speed);
+void  regulateTemperature(float temperature);
+void  setupStrip();
+void  updateStrip(float temperature);

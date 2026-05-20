@@ -30,6 +30,8 @@ extern int    target_sp;
 
 extern String coolerState;
 extern String heaterState;
+extern String regulState;
 
 extern const int FAN_PIN;
+extern const int LED_Heater;
 extern int fanSpeed;

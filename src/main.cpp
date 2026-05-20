@@ -14,6 +14,7 @@
 const int LED_Light  = 19;
 const int LED_Temp   = 14;
 const int LED_System = 12;
+const int LED_Heater = 21;
 const int LightPin   = 33;
 const int FAN_PIN    = 27;
 
@@ -34,6 +35,7 @@ int    target_sp   = 0;
 
 String coolerState = "OFF";
 String heaterState = "OFF";
+String regulState  = "HALT";
 int    fanSpeed    = 0;
 
 void setup() {
@@ -43,6 +45,7 @@ void setup() {
   setupLEDs();
   setupSensors();
   setupFan();
+  setupStrip();
   setupWifi();
 
   if (!LittleFS.begin(FORMAT_LITTLEFS_IF_FAILED)) {
@@ -73,6 +76,8 @@ void loop() {
     manageLightLED(light);
     manageTempLED(temperature);
     heartbeatSystemLED();
+    regulateTemperature(temperature);
+    updateStrip(temperature);
     sendSerialData(temperature, light);
   }
 

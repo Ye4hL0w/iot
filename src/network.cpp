@@ -36,7 +36,7 @@ String buildJson() {
   JsonObject status = doc["status"].to<JsonObject>();
   status["temperature"] = last_temp;
   status["light"]       = last_light;
-  status["regul"]       = "HALT";
+  status["regul"]       = regulState;
   status["fire"]        = (last_temp > 40);
   status["heat"]        = heaterState;
   status["cold"]        = coolerState;
