@@ -77,7 +77,6 @@ void regulateTemperature(float temperature) {
     regulState  = "COOL";
     digitalWrite(LED_Light,  HIGH);
     digitalWrite(LED_Heater, LOW);
-    // vitesse proportionnelle : +1°C au-dessus du seuil = +25/255, max 255 à +10°C
     float excess = temperature - high_threshold;
     setFanSpeed(constrain((int)(excess / 10.0f * 255), 0, 255));
 
@@ -108,11 +107,11 @@ void setupStrip() {
 void updateStrip(float temperature) {
   uint32_t color;
   if (temperature > high_threshold)
-    color = strip.Color(255, 0, 0);   // rouge  → refroidissement
+    color = strip.Color(255, 0, 0);  
   else if (temperature < low_threshold)
-    color = strip.Color(0, 0, 255);   // bleu   → chauffage
+    color = strip.Color(0, 0, 255);   
   else
-    color = strip.Color(0, 255, 0);   // vert   → zone normale
+    color = strip.Color(0, 255, 0);  
 
   for (int i = 0; i < STRIP_LEDS; i++) strip.setPixelColor(i, color);
   strip.show();

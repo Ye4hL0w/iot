@@ -26,8 +26,8 @@ AsyncWebServer    server(80);
 float  last_temp  = 0.0;
 int    last_light = 0;
 
-float  low_threshold  = 25.9;
-float  high_threshold = 26.0;
+float  low_threshold  = 28.0;
+float  high_threshold = 35.0;
 
 String target_ip   = "";
 int    target_port = 1880;
@@ -61,7 +61,6 @@ void setup() {
   Serial.println(WiFi.localIP());
 }
 
-// ─── Loop ───────────────────────────────────────────────
 void loop() {
   static unsigned long lastSensorRead = 0;
   static unsigned long lastReport     = 0;
