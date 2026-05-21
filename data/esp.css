@@ -26,3 +26,6 @@ input[type=submit] {
   border-radius: 4px;
 }
 input[type=submit]:hover { background: #1a5276; }
+
+.ACTIF   { color: #00b050; font-weight: bold; }
+.INACTIF { color: #c0392b; font-weight: bold; }

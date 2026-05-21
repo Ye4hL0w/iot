@@ -7,9 +7,9 @@ void setupWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname("ESP32-AkiJerem");
 
-  wifiMulti.addAP("IOT",    "iotmiage");
+  //wifiMulti.addAP("IOT",    "iotmiage");
   //wifiMulti.addAP("iPhone", "12345678");
-  //wifiMulti.addAP("Jerem",  "12345678");
+  wifiMulti.addAP("Jerem",  "12345678");
 
   Serial.print("Connexion WiFi");
   int nbtry = 0;
@@ -32,8 +32,11 @@ void setupWifi() {
 }
 
 String buildJson() {
+  //StaticJsonDocument<2048> doc;
   JsonDocument doc;
-
+  // StaticJsonDcoument, lorsqu'on compile, il nous affiche qu'il est déprécié et qu'il faudra
+  // utiliser JsonDocument
+  
   JsonObject status = doc["status"].to<JsonObject>();
   status["temperature"] = last_temp;
   status["light"]       = last_light;

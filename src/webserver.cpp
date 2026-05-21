@@ -35,7 +35,7 @@ String processor(const String& var) {
   if (var == "UPTIME")      return String(millis() / 1000);
   if (var == "WHERE")       return "Biot, Room 312";
   if (var == "IDENT")       return "ESP32-AkiJerem";
-  if (var == "FIRE")        return (last_temp > 20) ? "OUI" : "NON";
+  if (var == "FIRE")        return (last_temp > FIRE_THRESHOLD) ? "OUI" : "NON";
   if (var == "COOLER")      return coolerState;
   if (var == "HEATER")      return heaterState;
   if (var == "SSID")        return WiFi.SSID();
@@ -43,9 +43,11 @@ String processor(const String& var) {
   if (var == "IP")          return WiFi.localIP().toString();
   if (var == "LT")          return String(low_threshold, 1);
   if (var == "HT")          return String(high_threshold, 1);
-  if (var == "PRT_IP")      return target_ip;
-  if (var == "PRT_PORT")    return String(target_port);
-  if (var == "PRT_T")       return String(target_sp);
+  if (var == "REGUL")         return regulState;
+  if (var == "REPORT_STATUS") return (target_sp > 0) ? "ACTIF" : "INACTIF";
+  if (var == "PRT_IP")        return target_ip;
+  if (var == "PRT_PORT")      return String(target_port);
+  if (var == "PRT_T")         return String(target_sp);
   return String();
 }
 
@@ -68,7 +70,7 @@ void setupRoutes() {
 
     if (req->hasArg("temperature")) { doc["temperature"] = last_temp;        found = true; }
     if (req->hasArg("light"))       { doc["light"]       = last_light;       found = true; }
-    if (req->hasArg("fire"))        { doc["fire"]        = (last_temp > 40); found = true; }
+    if (req->hasArg("fire"))        { doc["fire"]        = (last_temp > FIRE_THRESHOLD); found = true; }
     if (req->hasArg("ht"))          { doc["ht"]          = high_threshold;   found = true; }
     if (req->hasArg("lt"))          { doc["lt"]          = low_threshold;    found = true; }
 
@@ -118,6 +120,12 @@ void setupRoutes() {
   server.on("/esp.css", HTTP_GET, [](AsyncWebServerRequest* req) {
     req->send(LittleFS, "/esp.css", "text/css");
   });
+
+  // Fichiers demandés automatiquement par les navigateurs — on répond 204 pour éviter le spam LittleFS
+  auto noContent = [](AsyncWebServerRequest* req) { req->send(204); };
+  server.on("/favicon.ico",                      HTTP_GET, noContent);
+  server.on("/apple-touch-icon.png",             HTTP_GET, noContent);
+  server.on("/apple-touch-icon-precomposed.png", HTTP_GET, noContent);
 
   server.serveStatic("/", LittleFS, "/").setTemplateProcessor(processor);
 

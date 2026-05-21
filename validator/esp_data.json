@@ -1,0 +1,39 @@
+{
+    "status": {
+        "temperature": 24.44,
+        "light": 512,
+        "regul": "HALT",
+        "fire": false,
+        "heat": "OFF",
+        "cold": "OFF",
+        "fanspeed": 0
+    },
+    "location": {
+        "room": "312",
+        "address": "Les lucioles",
+        "gps": {
+            "lat": 43.62453842,
+            "lon": 7.050628185
+        }
+    },
+    "regul": {
+        "lt": 40.0,
+        "ht": 26.0
+    },
+    "info": {
+        "ident": "ESP32-AkiJerem",
+        "user":  "AkiraJeremy",
+        "loc":   "A Biot"
+    },
+    "net": {
+        "uptime": "81s",
+        "ssid":   "IOT",
+        "mac":    "08:3A:8D:3E:01:F4",
+        "ip":     "10.0.1.42"
+    },
+    "reporthost": {
+        "target_ip":   "",
+        "target_port": 1880,
+        "sp":          0
+    }
+}

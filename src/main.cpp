@@ -27,8 +27,8 @@ AsyncWebServer    server(80);
 float  last_temp  = 0.0;
 int    last_light = 0;
 
-float  low_threshold  = 40.0;
-float  high_threshold = 26.0;
+float  low_threshold  = 20.0;   // en dessous → HEAT → Bleu
+float  high_threshold = 28.0;   // au dessus  → COOL → Rouge  (fire > 28 aussi)
 
 String target_ip   = "";
 int    target_port = 1880;

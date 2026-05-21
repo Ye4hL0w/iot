@@ -50,11 +50,23 @@
     </div>
   </div>
 
-  <h3>Temp. Regul. Thresholds :</h3>
-  Low Temp : %LT% C<br/>
-  High Temp : %HT% C<br/>
+  <h3>Régulation :</h3>
+  État : <strong>%REGUL%</strong><br/><br/>
 
-  <h3> Periodic status report to :</h3>
+  <h3>Temp. Regul. Thresholds :</h3>
+  Low Temp : %LT% C &nbsp;|&nbsp; High Temp : %HT% C<br/><br/>
+  <form action="/set" method="get">
+    <label>Low threshold (°C) :
+      <input type="number" name="lt" step="0.1" placeholder="%LT%"/>
+    </label><br/>
+    <label>High threshold (°C) :
+      <input type="number" name="ht" step="0.1" placeholder="%HT%"/>
+    </label><br/>
+    <input type="submit" value="Appliquer les seuils"/>
+  </form>
+
+  <h3>Periodic status report to :</h3>
+  État reporting : <strong class="%REPORT_STATUS%">%REPORT_STATUS%</strong><br/><br/>
   <form action="/target" method="post">
     <label for="ip">IP Address :</label>
     <input type="text" name="ip" placeholder="%PRT_IP%"/><br/>

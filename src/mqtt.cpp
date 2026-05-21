@@ -6,7 +6,7 @@
 #define MQTT_BROKER  "10.0.1.58"
 #define MQTT_PORT    1883
 #define MQTT_TOPIC   "uca/iot/master"
-#define MQTT_PERIOD  5000  
+#define MQTT_PERIOD  10000  
 
 static WiFiClient   espClient;
 static PubSubClient mqttClient(espClient);

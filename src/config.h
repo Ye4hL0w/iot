@@ -7,6 +7,7 @@
 #include <DallasTemperature.h>
 
 #define FORMAT_LITTLEFS_IF_FAILED true
+#define FIRE_THRESHOLD 30.0f   
 
 extern const int LED_Light;
 extern const int LED_Temp;
