@@ -10,6 +10,7 @@
 #include "sensors.h"
 #include "network.h"
 #include "webserver.h"
+#include "mqtt.h"
 
 const int LED_Light  = 19;
 const int LED_Temp   = 14;
@@ -26,8 +27,8 @@ AsyncWebServer    server(80);
 float  last_temp  = 0.0;
 int    last_light = 0;
 
-float  low_threshold  = 28.0;
-float  high_threshold = 35.0;
+float  low_threshold  = 40.0;
+float  high_threshold = 26.0;
 
 String target_ip   = "";
 int    target_port = 1880;
@@ -57,10 +58,12 @@ void setup() {
 
   setupRoutes();
   server.begin();
+  setupMQTT();
   Serial.print("Serveur HTTP démarré sur http://");
   Serial.println(WiFi.localIP());
 }
 
+// ─── Loop ───────────────────────────────────────────────
 void loop() {
   static unsigned long lastSensorRead = 0;
   static unsigned long lastReport     = 0;
@@ -81,6 +84,7 @@ void loop() {
   }
 
   tickHeartbeat();
+  mqttLoop();
 
   if (target_sp > 0 &&
      (now - lastReport >= (unsigned long)target_sp * 1000)) {

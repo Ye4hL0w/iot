@@ -35,7 +35,7 @@ String processor(const String& var) {
   if (var == "UPTIME")      return String(millis() / 1000);
   if (var == "WHERE")       return "Biot, Room 312";
   if (var == "IDENT")       return "ESP32-AkiJerem";
-  if (var == "FIRE")        return (last_temp > 40) ? "OUI" : "NON";
+  if (var == "FIRE")        return (last_temp > 20) ? "OUI" : "NON";
   if (var == "COOLER")      return coolerState;
   if (var == "HEATER")      return heaterState;
   if (var == "SSID")        return WiFi.SSID();

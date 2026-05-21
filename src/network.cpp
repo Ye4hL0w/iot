@@ -7,8 +7,9 @@ void setupWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname("ESP32-AkiJerem");
 
-  wifiMulti.addAP("iPhone", "12345678");
-  wifiMulti.addAP("Jerem",  "12345678");
+  wifiMulti.addAP("IOT",    "iotmiage");
+  //wifiMulti.addAP("iPhone", "12345678");
+  //wifiMulti.addAP("Jerem",  "12345678");
 
   Serial.print("Connexion WiFi");
   int nbtry = 0;
@@ -37,7 +38,7 @@ String buildJson() {
   status["temperature"] = last_temp;
   status["light"]       = last_light;
   status["regul"]       = regulState;
-  status["fire"]        = (last_temp > 40);
+  status["fire"]        = (last_temp > 28);
   status["heat"]        = heaterState;
   status["cold"]        = coolerState;
   status["fanspeed"]    = fanSpeed;
@@ -46,9 +47,9 @@ String buildJson() {
   location["room"]    = "312";
   location["address"] = "Les lucioles";
   JsonObject gps = location["gps"].to<JsonObject>();
-  gps["lat"] = 43.62453842;
-  gps["lon"] = 7.050628185;
-
+  gps["lat"] = 43.687576;
+  gps["lon"] = 7.329955;
+  
   JsonObject regul = doc["regul"].to<JsonObject>();
   regul["lt"] = low_threshold;
   regul["ht"] = high_threshold;
